@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Bell, Plus, Search, Check } from 'lucide-react';
+import { Menu, Bell, Plus, Search, Check, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import { getRelativeTime } from '../../utils/formatters';
@@ -67,6 +67,16 @@ const TopBar = ({ onMenuToggle }) => {
       // silently fail
     }
   };
+
+const handleClearAll = async () => {
+  try {
+    await api.delete('/notifications/clear-all');
+    setNotifications([]);
+    setUnreadCount(0);
+  } catch (error) {
+    console.error('Failed to clear notifications:', error);
+  }
+};
 
   return (
     <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 md:px-6 border-b border-gray-200/80 dark:border-white/5 bg-white/70 dark:bg-surface-800/70 backdrop-blur-xl">
@@ -161,6 +171,13 @@ const TopBar = ({ onMenuToggle }) => {
                       <Check size={12} /> Mark all read
                     </button>
                   )}
+
+                <button
+  onClick={handleClearAll}
+  className="text-xs text-red-500 hover:text-red-600 font-medium flex items-center gap-1"
+>
+  <Trash2 size={12} /> Clear all
+</button>
                 </div>
 
                 <div className="max-h-72 overflow-y-auto">
